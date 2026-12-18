@@ -29,9 +29,10 @@ dialog{width:min(640px,94vw);background:var(--s);color:var(--t);border:1px solid
 </style></head><body>
 <header><input data-p="nombre" id="nom" aria-label="Nombre de la obra"><button class="nt" id="nn" data-a="note nombre" aria-label="Descripción de la obra">📝</button><strong id="tot"></strong><button id="lang">Deutsch</button></header>
 <dialog id="dlg" aria-labelledby="dt"><h3 id="dt">Descripción</h3><textarea id="ta" aria-labelledby="dt"></textarea><p><button data-a="nsave">Guardar descripción</button> <button data-a="nclose">Cancelar</button></p></dialog>
+<dialog id="dsv" aria-labelledby="dsvt"><h3 id="dsvt">Copia guardada</h3><p id="dsvp"></p><p><button data-a="sjson">Sí, descargar .json</button> <button data-a="snojson">No, solo guardar</button></p></dialog>
 <nav id="nav"></nav>
 <main><div id="v"></div>
-<p><button data-a="bc3">Exportar BC3</button> <button data-a="csv">Exportar CSV</button> <button data-a="json">Guardar copia</button> <label class="btn">Abrir copia<input type="file" id="f" accept=".json" hidden></label> <button data-a="new">Obra nueva</button></p>
+<p><button data-a="bc3">Exportar BC3</button> <button data-a="csv">Exportar CSV</button> <button data-a="json">Guardar copia</button> <button data-a="pdfx">Exportar para PDF</button> <label class="btn">Abrir copia<input type="file" id="f" accept=".json" hidden></label> <button data-a="new">Obra nueva</button></p>
 <div id="msg" role="status"></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -142,7 +143,14 @@ if(b.dataset.t){tab=+b.dataset.t;return draw()}
 const [a,i,j]=(b.dataset.a||'').split(' ');if(!a)return;
 if(a=='pdf')return pdf(+i,+j);
 if(a=='nologo'){delete S.logo;save();return draw()}
-if(['bc3','csv','json'].includes(a))return exp(a);
+if(a=='json'){save();const G=document.documentElement.lang=='de',t=new Date(),hh=t.toLocaleString(G?'de-DE':'es-ES');let okc=true;try{localStorage.setItem('obra_copia',JSON.stringify({f:t.toISOString(),d:S}))}catch(x){okc=false}
+$('#dsvt').textContent=okc?(G?'Kopie gespeichert':'Copia guardada'):(G?'Nicht gespeichert':'No se ha guardado');
+$('#dsvp').textContent=okc?(G?`Im Browser gespeichert (${hh}). Zusätzlich eine .json-Datei herunterladen, um in der nächsten Sitzung weiterzuarbeiten?`:`Guardada en este navegador (${hh}). ¿Quieres descargar también un archivo .json para seguir trabajando la próxima sesión?`):(G?'Der Browser erlaubt kein Speichern. Bitte die .json-Datei herunterladen.':'El navegador no permite guardar. Descarga el archivo .json.');
+return $('#dsv').showModal()}
+if(a=='sjson'){$('#dsv').close();return exp('json')}
+if(a=='snojson'){$('#dsv').close();$('#msg').textContent=document.documentElement.lang=='de'?'Im Browser gespeichert.':'Guardado en el navegador.';return}
+if(a=='pdfx')return pdf(0,0);
+if(['bc3','csv'].includes(a))return exp(a);
 if(a=='note'){np=i;$('#ta').value=note(i);return $('#dlg').showModal()}
 if(a=='nclose')return $('#dlg').close();
 if(a=='nsave'){const [o,k]=at(NP(np));o[k]=$('#ta').value.trim();$('#dlg').close();save();return draw()}
@@ -293,7 +301,14 @@ if(b.dataset.t){tab=+b.dataset.t;return draw()}
 const [a,i,j]=(b.dataset.a||'').split(' ');if(!a)return;
 if(a=='pdf')return pdf(+i,+j);
 if(a=='nologo'){delete S.logo;save();return draw()}
-if(['bc3','csv','json'].includes(a))return exp(a);
+if(a=='json'){save();const G=document.documentElement.lang=='de',t=new Date(),hh=t.toLocaleString(G?'de-DE':'es-ES');let okc=true;try{localStorage.setItem('obra_copia',JSON.stringify({f:t.toISOString(),d:S}))}catch(x){okc=false}
+$('#dsvt').textContent=okc?(G?'Kopie gespeichert':'Copia guardada'):(G?'Nicht gespeichert':'No se ha guardado');
+$('#dsvp').textContent=okc?(G?`Im Browser gespeichert (${hh}). Zusätzlich eine .json-Datei herunterladen, um in der nächsten Sitzung weiterzuarbeiten?`:`Guardada en este navegador (${hh}). ¿Quieres descargar también un archivo .json para seguir trabajando la próxima sesión?`):(G?'Der Browser erlaubt kein Speichern. Bitte die .json-Datei herunterladen.':'El navegador no permite guardar. Descarga el archivo .json.');
+return $('#dsv').showModal()}
+if(a=='sjson'){$('#dsv').close();return exp('json')}
+if(a=='snojson'){$('#dsv').close();$('#msg').textContent=document.documentElement.lang=='de'?'Im Browser gespeichert.':'Guardado en el navegador.';return}
+if(a=='pdfx')return pdf(0,0);
+if(['bc3','csv'].includes(a))return exp(a);
 if(a=='note'){np=i;$('#ta').value=note(i);return $('#dlg').showModal()}
 if(a=='nclose')return $('#dlg').close();
 if(a=='nsave'){const [o,k]=at(NP(np));o[k]=$('#ta').value.trim();$('#dlg').close();save();return draw()}
@@ -337,7 +352,7 @@ else{const q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',n=
 await d.save({filename:name,data});m.textContent=a=='bc3'?'Heruntergeladen. Vor dem Import «.bc3.txt» in «.bc3» umbenennen.':'Datei heruntergeladen.'}catch(x){m.textContent='Datei nicht heruntergeladen.'}}
 draw();
 
-for(const [a,t] of [['bc3','BC3 exportieren'],['csv','CSV exportieren'],['json','Kopie sichern'],['new','Neues Projekt'],['nsave','Beschreibung speichern'],['nclose','Abbrechen']])document.querySelector(`[data-a="${a}"]`).textContent=t;
+for(const [a,t] of [['bc3','BC3 exportieren'],['csv','CSV exportieren'],['json','Kopie sichern'],['pdfx','PDF exportieren'],['sjson','Ja, .json herunterladen'],['snojson','Nein, nur speichern'],['new','Neues Projekt'],['nsave','Beschreibung speichern'],['nclose','Abbrechen']])document.querySelector(`[data-a="${a}"]`).textContent=t;
 $('#f').parentNode.firstChild.textContent='Kopie öffnen';$('#dt').textContent='Beschreibung';document.documentElement.lang='de';$('#lang').textContent='Español';
 </script>
 <script>
