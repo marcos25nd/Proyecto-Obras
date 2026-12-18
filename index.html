@@ -32,7 +32,7 @@ dialog{width:min(640px,94vw);background:var(--s);color:var(--t);border:1px solid
 <dialog id="dsv" aria-labelledby="dsvt"><h3 id="dsvt">Copia guardada</h3><p id="dsvp"></p><p><button data-a="sjson">Sí, descargar .json</button> <button data-a="snojson">No, solo guardar</button></p></dialog>
 <nav id="nav"></nav>
 <main><div id="v"></div>
-<p><button data-a="bc3">Exportar BC3</button> <button data-a="csv">Exportar CSV</button> <button data-a="json">Guardar copia</button> <button data-a="pdfx">Exportar para PDF</button> <label class="btn">Abrir copia<input type="file" id="f" accept=".json" hidden></label> <button data-a="new">Obra nueva</button></p>
+<p><button data-a="bc3">Exportar BC3</button> <button data-a="csv">Exportar CSV</button> <button data-a="json">Guardar copia</button> <button data-a="pdfx">Exportar PDF</button> <label class="btn">Abrir copia<input type="file" id="f" accept=".json" hidden></label> <button data-a="new">Obra nueva</button></p>
 <div id="msg" role="status"></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -104,7 +104,7 @@ const fl=(path,l,v,type='text')=>`<label>${l}<input type="${type}" data-p="doc.$
 const who=(k,title)=>`<fieldset><legend>${title}</legend>${[['nom','Nombre o razón social'],['cif','CIF / NIF'],['dir','Dirección'],['tel','Teléfono'],['mail','Correo electrónico'],['web','Página web']].map(([f,l])=>fl(k+'.'+f,l,d[k][f])).join('')}</fieldset>`;
 return `<div class="fm"><fieldset><legend>Logotipo</legend>${logoOk()?`<img src="${E(S.logo)}" alt="Logotipo"><button data-a="nologo">Quitar logotipo</button> `:''}<label class="btn">Elegir imagen<input type="file" id="lg" accept="image/*" hidden></label></fieldset><fieldset><legend>Presupuesto</legend>${fl('num','Número de presupuesto',d.num)}${fl('fecha','Fecha',d.fecha,'date')}</fieldset><fieldset><legend>Certificación</legend>${fl('cnum','Número de certificación',d.cnum||'')}${fl('cfecha','Fecha',d.cfecha||'','date')}</fieldset>${who('emi','Emisor')}${who('rec','Cliente (receptor)')}</div>${[['Presupuesto',0,0],['Presupuesto con descripciones',0,1],['Certificación',1,0],['Certificación con descripciones',1,1]].map(([l,c,x])=>`<button data-a="pdf ${c} ${x}">PDF: ${l}</button>`).join(' ')}`}
 async function pdf(cer,des){const m=$('#msg');try{const dl=await getDl();if(!dl||!window.jspdf)return m.textContent='El PDF no está disponible en esta vista.';
-const d=S.doc,doc=new jspdf.jsPDF();doc.setFontSize(9);
+S.doc=S.doc||{};S.doc.emi=S.doc.emi||{};S.doc.rec=S.doc.rec||{};const d=S.doc,doc=new jspdf.jsPDF();doc.setFontSize(9);
 const lines=o=>[o.nom,o.cif&&'CIF: '+o.cif,o.dir,o.tel&&'Tel. '+o.tel,o.mail,o.web].filter(Boolean).flatMap(x=>doc.splitTextToSize(x,85));
 const emi=lines(d.emi),top=Math.max(36,14+emi.length*4+6),margin={top,bottom:18,left:14,right:14};
 const fe=f=>String(f||'').split('-').reverse().join('/'),txt=o=>des&&o.txt?'\n'+o.txt:'';
@@ -262,7 +262,7 @@ const fl=(path,l,v,type='text')=>`<label>${l}<input type="${type}" data-p="doc.$
 const who=(k,title)=>`<fieldset><legend>${title}</legend>${[['nom','Name / Firma'],['cif','USt-IdNr. / Steuernr.'],['dir','Anschrift'],['tel','Telefon'],['mail','E-Mail'],['web','Webseite']].map(([f,l])=>fl(k+'.'+f,l,d[k][f])).join('')}</fieldset>`;
 return `<div class="fm"><fieldset><legend>Logo</legend>${logoOk()?`<img src="${E(S.logo)}" alt="Logotipo"><button data-a="nologo">Logo entfernen</button> `:''}<label class="btn">Bild wählen<input type="file" id="lg" accept="image/*" hidden></label></fieldset><fieldset><legend>Angebot</legend>${fl('num','Angebotsnummer',d.num)}${fl('fecha','Datum',d.fecha,'date')}</fieldset><fieldset><legend>Leistungsstand</legend>${fl('cnum','Nummer Leistungsstand',d.cnum||'')}${fl('cfecha','Datum',d.cfecha||'','date')}</fieldset>${who('emi','Absender')}${who('rec','Kunde (Empfänger)')}</div>${[['Angebot',0,0],['Angebot mit Beschreibungen',0,1],['Leistungsstand',1,0],['Leistungsstand mit Beschreibungen',1,1]].map(([l,c,x])=>`<button data-a="pdf ${c} ${x}">PDF: ${l}</button>`).join(' ')}`}
 async function pdf(cer,des){const m=$('#msg');try{const dl=await getDl();if(!dl||!window.jspdf)return m.textContent='PDF hier nicht verfügbar.';
-const d=S.doc,doc=new jspdf.jsPDF();doc.setFontSize(9);
+S.doc=S.doc||{};S.doc.emi=S.doc.emi||{};S.doc.rec=S.doc.rec||{};const d=S.doc,doc=new jspdf.jsPDF();doc.setFontSize(9);
 const lines=o=>[o.nom,o.cif&&'USt-IdNr.: '+o.cif,o.dir,o.tel&&'Tel. '+o.tel,o.mail,o.web].filter(Boolean).flatMap(x=>doc.splitTextToSize(x,85));
 const emi=lines(d.emi),top=Math.max(36,14+emi.length*4+6),margin={top,bottom:18,left:14,right:14};
 const fe=f=>String(f||'').split('-').reverse().join('.'),txt=o=>des&&o.txt?'\n'+o.txt:'';
